@@ -6,14 +6,15 @@
 // The live site files are never modified.
 //
 // Usage: node scripts/build-preview.mjs [base-path]   (default: /surfbooker)
+//   Set PREVIEW_OUT=/some/dir to write somewhere other than docs/.
 //   Set SKIP_BUILD=1 to skip regenerating pages with build-site.mjs first.
 
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { extname, join } from "node:path";
+import { extname, join, resolve } from "node:path";
 
 const rootDir = process.cwd();
-const outDir = join(rootDir, "docs");
+const outDir = process.env.PREVIEW_OUT ? resolve(process.env.PREVIEW_OUT) : join(rootDir, "docs");
 const base = "/" + (process.argv[2] || "/surfbooker").replace(/^\/+|\/+$/g, "");
 
 const skip = new Set([".git", ".github", "node_modules", "docs", "scripts", "netlify"]);
