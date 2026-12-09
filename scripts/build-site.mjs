@@ -1590,22 +1590,38 @@ function renderSchoolPage(school) {
     ]
   };
 
+  const sameBeach = schools.filter((item) => item.locationSlug === school.locationSlug && item.slug !== school.slug);
+  const quickFacts = [
+    ["Price", school.priceLabel],
+    ["Duration", school.durationLabel],
+    ["Format", specFormatLabel(school)],
+    ["Suits", specAudienceLabel(school)]
+  ];
+  if (school.minAge) {
+    quickFacts.push(["Youngest age listed", `${school.minAge}+`]);
+  }
+  const websiteLink = `<a class="button button-secondary school-hero-secondary" href="${escapeHtml(school.website)}" target="_blank" rel="noopener noreferrer" data-track-website="${escapeHtml(school.slug)}">Visit school website</a>`;
+
   return renderStandardPage({
     title,
     description,
     path,
     h1: school.name,
-    label: "Surf school listing",
-    intro: school.pageIntro[0],
-    heroChildren: `
-      ${school.subtitle ? `<p class="simple-kicker">${escapeHtml(school.subtitle)}</p>` : ""}
-      <p>${escapeHtml(school.pageIntro[1])}</p>
-      <div class="simple-actions">
-        <a class="button button-primary" href="#availability-request">Request availability</a>
-        <a class="button button-secondary" href="${escapeHtml(school.website)}" target="_blank" rel="noopener noreferrer" data-track-website="${escapeHtml(school.slug)}">Visit school website</a>
-      </div>
-      <p class="page-note">Prices and lesson details are checked against the provider website. Final availability is confirmed when you enquire.</p>
-    `,
+    shellClass: "school-shell",
+    heroHtml: `
+      <section class="school-hero">
+        <img class="school-hero-image" src="${escapeHtml(school.image)}" alt="${escapeHtml(school.imageAlt)}" width="${school.imageWidth}" height="${school.imageHeight}" fetchpriority="high" decoding="async">
+        <div class="school-hero-content">
+          <p class="school-hero-location">${escapeHtml(school.locationLabel)}</p>
+          <h1>${escapeHtml(school.name)}</h1>
+          ${school.subtitle ? `<p class="school-hero-sub">${escapeHtml(school.subtitle)}</p>` : ""}
+          <div class="school-hero-actions">
+            <a class="button school-hero-primary" href="#availability-request">Request availability</a>
+            ${websiteLink}
+          </div>
+        </div>
+        <p class="school-hero-credit">Illustrative photo</p>
+      </section>`,
     breadcrumbs: [
       { name: "Home", url: "/" },
       { name: "North Devon surf lessons", url: "/surf-lessons/north-devon/" },
@@ -1614,46 +1630,48 @@ function renderSchoolPage(school) {
     ],
     jsonLd,
     mainContent: `
-      <section class="detail-card detail-card-static">
-        <div class="detail-image-column">
-          <div class="detail-image-wrap">
-            <img src="${escapeHtml(school.image)}" alt="${escapeHtml(school.imageAlt)}" width="${school.imageWidth}" height="${school.imageHeight}">
-          </div>
+      <section class="school-facts" aria-label="Quick facts">
+        ${quickFacts.map(([label, value]) => `<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}
+      </section>
+      <nav class="school-jump" aria-label="On this page">
+        <a href="#overview">Overview</a>
+        <a href="#good-to-know">Good to know</a>
+        <a href="#from-the-school">From the school</a>
+        <a href="#availability-request">Enquire</a>
+        <a href="#nearby-schools">Nearby</a>
+      </nav>
+      <section class="school-section school-overview" id="overview">
+        <div class="school-overview-copy">
+          <p class="section-label">Overview</p>
+          <h2>About ${escapeHtml(school.name)}</h2>
+          ${school.pageIntro.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
+          <p class="school-summary">${escapeHtml(school.summary)}</p>
         </div>
-        <div class="detail-copy">
-          <div class="detail-meta">
-            <p class="detail-location">${escapeHtml(school.locationLabel)}</p>
-            <p class="detail-status">${typeof school.minPrice === "number" ? `${escapeHtml(school.priceLabel)} public starting price.` : "Price confirmed on the school website."}</p>
-          </div>
+        <aside class="school-aside">
           ${renderGoogleRatingSlot(school.slug, "detail")}
-          <h2>Lesson details</h2>
-          <p class="detail-description">${escapeHtml(school.summary)}</p>
-          <div class="detail-specs">
-            <div><span>Lesson format</span><strong>${escapeHtml(specFormatLabel(school))}</strong></div>
-            <div><span>Duration</span><strong>${escapeHtml(school.durationLabel)}</strong></div>
-            <div><span>Audience</span><strong>${escapeHtml(specAudienceLabel(school))}</strong></div>
-            <div><span>Price</span><strong>${escapeHtml(school.priceLabel)}</strong></div>
+          <p class="school-aside-price">${typeof school.minPrice === "number" ? `${escapeHtml(school.priceLabel)}<small>public starting price</small>` : `Price confirmed by the school`}</p>
+          <h3>Ability levels</h3>
+          <div class="chip-row">
+            ${school.levels.map((level) => `<span>${escapeHtml(level)}</span>`).join("")}
           </div>
-          <div class="detail-facts">
-            ${school.facts.map((fact) => `<div><span>${escapeHtml(fact.label)}</span><strong>${escapeHtml(fact.value)}</strong></div>`).join("")}
-          </div>
-          <div class="detail-levels">
-            <h4>Ability levels</h4>
-            <div class="chip-row">
-              ${school.levels.map((level) => `<span>${escapeHtml(level)}</span>`).join("")}
-            </div>
-          </div>
-          <div class="detail-actions">
-            <a class="button button-primary" href="#availability-request">Request availability</a>
-            <a class="text-link" href="${escapeHtml(school.website)}" target="_blank" rel="noopener noreferrer" data-track-website="${escapeHtml(school.slug)}">Visit school website</a>
-          </div>
+          <a class="button button-primary" href="#availability-request">Request availability</a>
+          <p class="field-note">No payment is taken. ${escapeHtml(pricingCheckedNote)}</p>
+        </aside>
+      </section>
+      <section class="school-section" id="good-to-know">
+        <p class="section-label">Good to know</p>
+        <h2>What to expect before you book</h2>
+        <div class="school-fact-grid">
+          ${school.facts.map((fact) => `<div class="school-fact"><span>${escapeHtml(fact.label)}</span><strong>${escapeHtml(fact.value)}</strong></div>`).join("")}
         </div>
       </section>
-      <section class="simple-card simple-copy">
+      <section class="school-section school-notes" id="from-the-school">
+        <p class="section-label">From the school</p>
         <h2>Key notes from the official school pages</h2>
-        <ul class="simple-list">
+        <ul class="school-checklist">
           ${school.websiteFacts.map((fact) => `<li>${escapeHtml(fact)}</li>`).join("")}
         </ul>
+        <p class="field-note">Surfbooker lists schools independently. Details are taken from the school's own website.</p>
       </section>
       <section class="booking-panel availability-panel" id="availability-request">
         <div class="booking-copy">
@@ -1704,8 +1722,12 @@ function renderSchoolPage(school) {
           <p class="form-status" id="availability-status" aria-live="polite"></p>
         </form>
       </section>
-      <section class="simple-card simple-copy">
-        <h2>Related Surfbooker pages</h2>
+      <section class="school-section" id="nearby-schools">
+        <p class="section-label">Nearby</p>
+        <h2>${sameBeach.length ? `Other schools at ${escapeHtml(location.pageTitle.replace(/^Surf lessons in /, "").replace(/, North Devon$/, ""))}` : "Keep exploring"}</h2>
+        ${sameBeach.length ? `<div class="school-related-grid">
+          ${sameBeach.map((item) => `<a class="school-related-card" href="/surf-schools/${item.slug}/"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.priceLabel)} &middot; ${escapeHtml(item.durationLabel)}</span><small>${escapeHtml(item.subtitle || "")}</small></a>`).join("")}
+        </div>` : ""}
         <div class="footer-links">
           <a href="/surf-lessons/${location.slug}/">${escapeHtml(location.pageTitle)}</a>
           <a href="/surf-lessons/north-devon/">North Devon surf lessons</a>
@@ -1871,7 +1893,7 @@ function renderNotFoundPage() {
 </html>`;
 }
 
-function renderStandardPage({ title, description, path, h1, label, intro, heroChildren, breadcrumbs, jsonLd, mainContent }) {
+function renderStandardPage({ title, description, path, h1, label, intro, heroChildren, heroHtml, shellClass = "", breadcrumbs, jsonLd, mainContent }) {
   return `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -1910,16 +1932,16 @@ function renderStandardPage({ title, description, path, h1, label, intro, heroCh
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="simple-shell">
+  <div class="simple-shell${shellClass ? ` ${shellClass}` : ""}">
     ${renderHeader()}
     <main>
       ${renderBreadcrumbs(breadcrumbs)}
-      <section class="simple-hero">
+      ${heroHtml || `<section class="simple-hero">
         <p class="section-label">${escapeHtml(label)}</p>
         <h1>${escapeHtml(h1)}</h1>
         <p>${escapeHtml(intro)}</p>
         ${heroChildren}
-      </section>
+      </section>`}
       ${mainContent}
     </main>
     ${renderFooter()}
